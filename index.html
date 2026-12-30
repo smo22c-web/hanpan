@@ -62,7 +62,7 @@ h2{font:400 21px/1.1 var(--disp);margin:26px 2px 10px;color:#1d3a2a}
 <script>
 'use strict';
 /* ───────── 한판 놀이터: 뼈대 ───────── */
-const VER='1230-2',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
+const VER='1230-3',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=n=>Math.random()*n|0,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fmt=n=>Math.round(n).toLocaleString('ko-KR'),pick=a=>a[ri(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,t)=>{const k=a+b+t;if(MX[k])return MX[k];const x=hex(a),y=hex(b);return MX[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const sh=(c,f,s,lw=2.6)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.lineJoin=c.lineCap='round';c.stroke()}},el=(c,x,y,a,b,f,s,lw,r=0)=>{c.beginPath();c.ellipse(x,y,Math.max(0,a),Math.max(0,b),r,0,TAU);sh(c,f,s,lw)},rr=(c,x,y,w,h,r,f,s,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);sh(c,f,s,lw)},poly=(c,p,f,s,lw)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?'lineTo':'moveTo'](p[i],p[i+1]);c.closePath();sh(c,f,s,lw)};
@@ -893,16 +893,16 @@ const logEng=ini=>({min:2,max:2,log:1,new:(S,opt)=>({P:S.map(o=>({nm:o.nm,av:o.a
 ENG.omok=logEng(o=>({f:o.f??ri(2)}));ENG.jang=logEng(o=>({f:o.f??ri(2)}));ENG.mgo=logEng(o=>({d:MG.dealOrder(),f:o.f??ri(2),nag:o.nag||1,sk:o.sk||10}));
 
 /* ───────── 같이 하기: 무료 공용 중계 서버(MQTT)로 쪽지를 주고받는다. 두 곳에 함께 붙어 한쪽이 끊겨도 이어진다 ───────── */
-const BRK=(()=>{try{const t=window.TBRK||null;if(t)return t}catch{}return['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']})(),TP='mgpark/1/';
+const BRK=(()=>{try{const t=window.TBRK||null;if(t)return t}catch{}return['wss://mqtt.eclipseprojects.io/mqtt','wss://public.cloud.shiftr.io|public','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org/mqtt']})(),TP='mgpark/1/';
 const uid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6),now=()=>Date.now();
 const NET=(()=>{const te=new TextEncoder,td=new TextDecoder,subs=new Map,seen=new Set;let cs=[],on=0,tk=0;const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>{const L=[];let n=b.length;do{let d=n%128;n=n/128|0;if(n)d|=128;L.push(d)}while(n);return new Uint8Array([h,...L,...b])};
  const got=(t,p)=>{let m;try{m=JSON.parse(td.decode(p))}catch{return}if(!m||typeof m!=='object'||seen.has(m._))return;seen.add(m._);if(seen.size>900){let k=0;for(const x of seen){seen.delete(x);if(++k>400)break}}const f=subs.get(t);f&&f(m)};
- const mk=u=>{const o={u,ws:null,ok:0,buf:new Uint8Array(0),bk:600,go(){if(!on)return;o.ok=0;let w;try{w=new WebSocket(u,'mqtt')}catch{return}o.ws=w;w.binaryType='arraybuffer';const to=setTimeout(()=>{if(!o.ok)try{w.close()}catch{}},9000);
-   w.onopen=()=>w.send(pk(0x10,[...str('MQTT'),4,2,0,40,...str('mg'+uid())]));w.onmessage=e=>{if(o.ws!==w)return;const a=new Uint8Array(e.data),b=new Uint8Array(o.buf.length+a.length);b.set(o.buf);b.set(a,o.buf.length);o.buf=b;for(;;){const B=o.buf;if(B.length<2)return;let i=1,n=0,m=1,d;do{if(i>=B.length)return;d=B[i++];n+=(d&127)*m;m*=128}while(d&128);if(B.length<i+n)return;const h=B[0]>>4,y=B.subarray(i,i+n);o.buf=B.slice(i+n);if(h===2){if(y[1]===0){o.ok=1;o.bk=600;for(const t of subs.keys())o.sub(t);NET.ch&&NET.ch()}else w.close()}else if(h===3){const l=y[0]<<8|y[1];got(td.decode(y.subarray(2,2+l)),y.subarray(2+l+((B[0]>>1&3)?2:0)))}}};
+ const mk=u=>{const o={u,ws:null,ok:0,buf:new Uint8Array(0),bk:600,go(){if(!on)return;o.ok=0;let w;try{w=new WebSocket(u.split('|')[0],'mqtt')}catch{return}o.ws=w;w.binaryType='arraybuffer';const to=setTimeout(()=>{if(!o.ok)try{w.close()}catch{}},9000);
+   w.onopen=()=>{const us=u.split('|')[1];w.send(pk(0x10,[...str('MQTT'),4,us?0xc2:2,0,40,...str('mg'+uid()),...(us?[...str(us),...str(us)]:[])]))};w.onmessage=e=>{if(o.ws!==w)return;const a=new Uint8Array(e.data),b=new Uint8Array(o.buf.length+a.length);b.set(o.buf);b.set(a,o.buf.length);o.buf=b;for(;;){const B=o.buf;if(B.length<2)return;let i=1,n=0,m=1,d;do{if(i>=B.length)return;d=B[i++];n+=(d&127)*m;m*=128}while(d&128);if(B.length<i+n)return;const h=B[0]>>4,y=B.subarray(i,i+n);o.buf=B.slice(i+n);if(h===2){if(y[1]===0){o.ok=1;o.bk=600;for(const t of subs.keys())o.sub(t);NET.ch&&NET.ch()}else w.close()}else if(h===3){const l=y[0]<<8|y[1];got(td.decode(y.subarray(2,2+l)),y.subarray(2+l+((B[0]>>1&3)?2:0)))}}};
    w.onclose=()=>{clearTimeout(to);if(o.ws!==w)return;o.ok=0;o.ws=null;o.buf=new Uint8Array(0);NET.ch&&NET.ch();if(on){setTimeout(()=>{if(on&&!o.ws)o.go()},o.bk);o.bk=Math.min(12000,o.bk*1.8)}};w.onerror=()=>{}},
   raw(b){if(o.ok&&o.ws&&o.ws.readyState===1)o.ws.send(b)},sub(t){o.raw(pk(0x82,[0,1,...str(t),0]))},uns(t){o.raw(pk(0xa2,[0,2,...str(t)]))}};return o};
  return{ch:null,open(){if(on)return;on=1;cs=BRK.map(mk);cs.forEach(c=>c.go());tk=setInterval(()=>cs.forEach(c=>c.raw(new Uint8Array([0xc0,0]))),18000)},close(){on=0;clearInterval(tk);subs.clear();for(const c of cs){const w=c.ws;c.ws=null;c.ok=0;try{w&&w.close()}catch{}}cs=[]},
-  wake(){if(on)for(const c of cs)if(!c.ws||c.ws.readyState>1){c.ws=null;c.bk=600;c.go()}},get n(){return cs.filter(c=>c.ok).length},sub(t,f){subs.set(t,f);cs.forEach(c=>c.sub(t))},uns(t){subs.delete(t);cs.forEach(c=>c.uns(t))},
+  wake(){if(on)for(const c of cs)if(!c.ws||c.ws.readyState>1){c.ws=null;c.bk=600;c.go()}},get n(){return cs.filter(c=>c.ok).length},get all(){return cs.length},sub(t,f){subs.set(t,f);cs.forEach(c=>c.sub(t))},uns(t){subs.delete(t);cs.forEach(c=>c.uns(t))},
   pub(t,m){m._=uid();const b=te.encode(JSON.stringify(m)),p=pk(0x30,[...str(t),...b]);let k=0;for(const c of cs)if(c.ok){c.raw(p);k++}return k}}})();
 document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(!document.hidden)NET.wake()});
 /* ── 한 판을 돌리는 심판. 혼자 할 때도, 방장일 때도 같은 것을 쓴다 ── */
@@ -1063,7 +1063,7 @@ let mpWant=null;/* {join:코드} 또는 {g:게임} */
 const url=c=>location.origin+location.pathname+'?r='+c;
 G._mp={id:'_mp',n:'같이 하기',hid:1,how:['<b>방 만들기</b>를 누르면 다섯 자리 방 번호가 나옵니다. 친구가 번호를 넣거나 초대 링크를 누르면 들어옵니다.','<b>아무나와 하기</b>는 지금 기다리는 사람과 이어 줍니다.','방을 만든 사람의 휴대폰이 판을 돌립니다. 그 사람이 나가면 방이 닫힙니다.','카드 게임의 구슬은 놀이용이며 각자의 휴대폰에 저장된 것을 씁니다.','무료 중계 서버를 쓰므로 가끔 연결이 늦거나 끊길 수 있습니다. 이름에 실명이나 전화번호는 쓰지 마세요.'],start(h){NET.open();
  let R=null,ui=null,gid=null,ads={},hint=0;h.stop=()=>{R&&R.leave();RM=null;ui&&ui.stop&&ui.stop();$('emo').hidden=true;const n=NET;setTimeout(()=>{if(!RM)n.close()},500)};
- const st=()=>NET.n?`<span class="ok">연결됨</span>`:`<span class="no">연결하는 중</span>`,ttl=x=>$('gt').textContent=x;
+ const t0=now(),st=()=>NET.n?`<span class="ok">연결됨 (${NET.n}/${NET.all})</span>`:`<span class="no">${now()-t0>12000?'연결이 안 됩니다. 와이파이나 데이터를 바꿔 보세요':'연결하는 중'}</span>`,ttl=x=>$('gt').textContent=x;
  const clr=()=>{ui&&ui.stop&&ui.stop();ui=null;h.clear();$('ov').hidden=true;$('ov').innerHTML=''};
  NET.ch=()=>{const s=$('ns');if(s)s.innerHTML=st()};
  /* 첫 화면 */
@@ -1090,7 +1090,7 @@ G._mp={id:'_mp',n:'같이 하기',hid:1,how:['<b>방 만들기</b>를 누르면 
  const invite=async r=>{const t=`${r.g?G[r.g].n+' ':''}같이 해요! 방 번호 ${r.code}`,u=url(r.code);try{if(navigator.share&&touch){await navigator.share({title:'미니게임 놀이공원',text:t,url:u});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+'\n'+u);toast('초대 글을 복사했습니다. 친구에게 붙여 넣어 보내세요')}catch{sheet(`<h3>초대 링크</h3><p style="user-select:text;-webkit-user-select:text;word-break:break-all">${esc(u)}</p>`,[['확인',null,'y']])}};
  $('emo').onclick=()=>{if(!R||R.dead)return;const o=$('eml');o.hidden=!o.hidden;if(!o.hidden)o.innerHTML=EMO.map((e,i)=>`<button data-e="${i}">${e}</button>`).join('');o.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;o.hidden=true;if(now()-(R.le||0)<1500)return;R.le=now();R.emo(+b.dataset.e)}};
  const W=mpWant;mpWant=null;if(W&&W.join)join(W.join);else{gid=W&&W.g||null;lobby()}
- /* 열린 방 목록은 2초마다 새로 */const lp=setInterval(()=>{if(h.dead)return clearInterval(lp);if(!R)list()},2000);
+ /* 열린 방 목록은 2초마다 새로 */const lp=setInterval(()=>{if(h.dead)return clearInterval(lp);if(!R){list();NET.ch&&NET.ch()}},2000);
 }};
 
 /* ───────── 놀이공원: 첫 화면, 장르 화면, 배경 그림 ───────── */
