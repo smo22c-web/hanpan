@@ -1,0 +1,2 @@
+hw.webp (화투 그림): Hanafuda deck by Louie Mantia, recolored by dotty-dev (github.com/dotty-dev/Hanafuda-Louie-Recolor). CC BY-SA 4.0. Modified here (frame and 光 marks added); this file is shared under the same licence: https://creativecommons.org/licenses/by-sa/4.0/
+court.webp (트럼프 인물 그림): Vector Playing Cards by Byron Knoll, public domain.
