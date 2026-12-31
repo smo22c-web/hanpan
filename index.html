@@ -249,7 +249,7 @@ body.in.mbfull #bk{flex-direction:column;justify-content:center;padding:0 4px;wi
 <script>
 'use strict';
 /* ───────── 한판 놀이터: 뼈대 ───────── */
-const VER='1231-48',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
+const VER='1231-49',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=n=>Math.random()*n|0,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fmt=n=>Math.round(n).toLocaleString('ko-KR'),pick=a=>a[ri(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,t)=>{const k=a+b+t;if(MX[k])return MX[k];const x=hex(a),y=hex(b);return MX[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const sh=(c,f,s,lw=2.6)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.lineJoin=c.lineCap='round';c.stroke()}},el=(c,x,y,a,b,f,s,lw,r=0)=>{c.beginPath();c.ellipse(x,y,Math.max(0,a),Math.max(0,b),r,0,TAU);sh(c,f,s,lw)},rr=(c,x,y,w,h,r,f,s,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);sh(c,f,s,lw)},poly=(c,p,f,s,lw)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?'lineTo':'moveTo'](p[i],p[i+1]);c.closePath();sh(c,f,s,lw)};
@@ -1034,7 +1034,7 @@ const jokbo=(g,rn)=>{const F=(m,k,n=0)=>HW.filter(o=>o.m===m&&o.k===k)[n]?.id??H
    new(n,opt) 새 판 · need(s) 지금 움직일 자리들 · act(s,i,a) 한 수 · auto(s) 저절로 넘어갈 때까지 ms · step(s) 저절로 넘기기 · bot(s,i) 컴퓨터의 수 · view(s,i) i 자리가 볼 것 · done(s) 끝났으면 {win:[자리]} */
 const ENG=typeof ENGX==='undefined'?{}:ENGX;
 /* ── 베팅 판: 섯다, 세븐포커, 홀덤 ── */
-const LVB=[{n:'초급 방',ante:100,min:3000},{n:'중급 방',ante:1000,min:50000},{n:'고수 방',ante:10000,min:500000}];
+const LVB=[{n:'초급 방',ante:100,min:3000},{n:'중급 방',ante:1000,min:50000},{n:'고수 방',ante:10000,min:500000},{n:'초고수 방',ante:50000,min:2000000}];
 const BET=(()=>{const live=s=>s.P.map((p,i)=>i).filter(i=>!s.P[i].out),
  can=s=>live(s).filter(i=>s.P[i].st>0),
  opts=(s,i)=>{const p=s.P[i],call=Math.min(s.cur-p.bet,p.st),o={die:1};if(s.cur>p.bet)o.call=call;else o.check=1;const ok=p.rz<s.rm&&p.st>call&&live(s).some(k=>k!==i&&s.P[k].st>0),q=v=>Math.min(p.st,call+Math.max(s.ante,Math.round(v/10)*10));if(ok){if(!s.cur)o.bb=q(s.ante);else o.dd=q(s.lr);o.qt=q((s.pot+call)/4);o.hf=q((s.pot+call)/2)}return o},
@@ -1045,11 +1045,11 @@ const BET=(()=>{const live=s=>s.P.map((p,i)=>i).filter(i=>!s.P[i].out),
   s.ev={n:(s.ev?.n||0)+1,k:k==='die'||k==='check'?k:'bet',i};s.turn=nxt(s,i+1);if(s.turn<0)s.ph='end';return true},
  /* 건 만큼만 가져간다(올인하면 판돈을 나눠 계산). best(자리들) 는 그 가운데 이긴 자리들 */
  share=(s,best)=>{const L=live(s),lv=[...new Set(L.map(i=>s.P[i].put))].sort((a,b)=>a-b),got=s.P.map(()=>0);let pv=0;lv.forEach((v,k)=>{const top=k===lv.length-1;let m=0;for(const p of s.P)m+=(top?p.put:Math.min(p.put,v))-Math.min(p.put,pv);const W=best(L.filter(i=>s.P[i].put>=v));W.forEach((i,j)=>got[i]+=Math.floor(m/W.length)+(j<m%W.length?1:0));pv=v});return got};return{live,can,opts,pay,nxt,begin,act,share}})();
-const seat0=(o,ante,min,bot)=>({nm:o.nm,av:o.av,bot,st:bot?Math.round(min*(1.2+Math.random()*2)/100)*100:Math.max(o.m||0,min),put:0,bet:0,out:0,act:0,rz:0,say:'',cards:[]});
+const seat0=(o,ante,min,bot)=>({nm:o.nm,av:o.av,bot,st:bot?(min>=2e6?Math.round((4e6+Math.random()*4e6)/1e4)*1e4:Math.round(min*(1.2+Math.random()*2)/100)*100):Math.max(o.m||0,min),put:0,bet:0,out:0,act:0,rz:0,say:'',cards:[]});
 const betEng=(D)=>({min:2,max:5,fill:1,endless:1,lv:1,
  new(S,opt){const L=LVB[opt.lv||0],s={ante:L.ante,min:L.min,rm:2,P:S.map(o=>seat0(o,L.ante,L.min,o.bot)),hand:0,first:Math.random()*S.length|0,ev:null};D.deal(s);return s},
  /* 새 판: 사람은 자기 기기에 있는 구슬로 다시 앉는다 */
- re(s,S){s.P=s.P.map((p,i)=>({...seat0(S[i],s.ante,s.min,S[i].bot),st:S[i].bot?(p.bot&&p.st>=s.min*.4?p.st:seat0(S[i],s.ante,s.min,1).st):Math.max(S[i].m||0,s.min)}));s.first=(s.first+1)%s.P.length;D.deal(s)},
+ re(s,S){s.P=s.P.map((p,i)=>({...seat0(S[i],s.ante,s.min,S[i].bot),st:S[i].bot?(p.bot&&p.st>=(s.min>=2e6?4e6:s.min*.4)?p.st:seat0(S[i],s.ante,s.min,1).st):Math.max(S[i].m||0,s.min)}));s.first=(s.first+1)%s.P.length;D.deal(s)},
  need:s=>s.ph==='bet'?[s.turn]:s.ph==='pick'?s.P.map((p,i)=>i).filter(i=>s.P[i].pk):[],
  act:(s,i,a)=>s.ph==='pick'?D.pick(s,i,a):BET.act(s,i,a),
  auto:s=>s.ph==='show'?s.re?2600:6500:s.ph==='deal'?s.wt||700:s.ph==='end'?650:0,
