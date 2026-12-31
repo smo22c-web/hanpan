@@ -267,7 +267,7 @@ body.in.mbfull #bk{flex-direction:column;justify-content:center;padding:0 4px;wi
 <script>
 'use strict';
 /* ───────── 한판 놀이터: 뼈대 ───────── */
-const VER='0101-02',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
+const VER='0101-03',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=n=>Math.random()*n|0,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fmt=n=>Math.round(n).toLocaleString('ko-KR'),pick=a=>a[ri(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,t)=>{const k=a+b+t;if(MX[k])return MX[k];const x=hex(a),y=hex(b);return MX[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const sh=(c,f,s,lw=2.6)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.lineJoin=c.lineCap='round';c.stroke()}},el=(c,x,y,a,b,f,s,lw,r=0)=>{c.beginPath();c.ellipse(x,y,Math.max(0,a),Math.max(0,b),r,0,TAU);sh(c,f,s,lw)},rr=(c,x,y,w,h,r,f,s,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);sh(c,f,s,lw)},poly=(c,p,f,s,lw)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?'lineTo':'moveTo'](p[i],p[i+1]);c.closePath();sh(c,f,s,lw)};
@@ -2866,34 +2866,34 @@ function pangSpc(b,k){b.save();if(k===7){let g;try{g=b.createConicGradient(0,50,
 
 /* ── 달빛 인형뽑기: 물리 (그림 없이 돌아가는 부분. 인형은 공 여러 개를 붙인 덩어리, 집게는 줄에 매달린 세 발) ── */
 const CLWT=[
- /* n 이름, g 등급(0 일반), m 무게, gf 집게에 대한 마찰, fr 바닥 마찰, S 공들[x,y,z,r,색 번호], C 색, F 얼굴 */
- {id:'chap',d:'말랑한 찹쌀떡. 둥글어서 가운데만 잡으면 잘 들린다',n:'찹쌀이',g:0,m:1,gf:.95,fr:.55,C:['#fff6e6','#ffd9b8','#8fd16f'],S:[[0,0,0,.68,0],[-.3,-.56,.2,.2,1],[.3,-.56,.2,.2,1],[0,.78,0,.16,2]],
-  F:[['eye',0,-.2,.12,.63,0.098],['eye',0,.2,.12,.63,0.098],['chk',0,-.38,-.04,.55,0.13],['chk',0,.38,-.04,.55,0.13],['mth',0,0,-.02,.68,0.091]]},
- {id:'napul',d:'귀가 긴 친구. 귀만 걸리면 미끄러져 빠진다',n:'나풀이',g:0,m:1.05,gf:.85,fr:.55,C:['#c9b3ff','#e6dcff','#ff9ec4'],S:[[0,-.2,0,.55,0],[0,.5,0,.5,0],[-.3,1,0,.2,0],[-.42,1.36,0,.19,1],[.3,1,0,.2,0],[.42,1.36,0,.19,1]],
-  F:[['eye',1,-.17,.08,.46,0.085],['eye',1,.17,.08,.46,0.085],['nos',1,0,-.04,.5,0.065],['chk',1,-.3,-.08,.39,0.104],['chk',1,.3,-.08,.39,0.104]]},
- {id:'songi',d:'머리가 큰 버섯. 갓이 넓어 발이 잘 안 들어간다',n:'송이',g:0,m:1.2,gf:.84,fr:.5,C:['#fff1dc','#ff7a52','#fff6e6'],S:[[0,-.42,0,.44,0],[0,.3,0,.56,1],[-.42,.16,0,.38,1],[.42,.16,0,.38,1],[0,.16,-.42,.38,1],[0,.16,.42,.38,1]],
-  F:[['eye',0,-.15,.04,.41,0.078],['eye',0,.15,.04,.41,0.078],['mth',0,0,-.1,.43,0.072],['dot',1,-.2,.44,.28,.1],['dot',1,.24,.38,.34,.08],['dot',1,0,.55,0,.11]]},
- {id:'byeol',d:'뿔 하나 달린 친구. 묵직하고 미끄럽다',n:'별뿔이',g:0,m:1.4,gf:.6,fr:.45,C:['#7fe0c4','#ffd75e','#5fc8ae'],S:[[0,-.15,0,.6,0],[0,.52,.14,.46,0],[0,1.02,.18,.15,1],[-.6,-.05,.18,.18,2],[.6,-.05,.18,.18,2],[0,-.3,-.64,.25,2]],
-  F:[['eye',1,-.17,.08,.42,0.085],['eye',1,.17,.08,.42,0.085],['mth',1,0,-.1,.45,0.078],['chk',1,-.3,-.06,.34,0.091],['chk',1,.3,-.06,.34,0.091]]},
- {id:'tori',n:'토리',g:0,m:1,gf:.82,fr:.5,d:'모자를 눌러쓴 도토리. 동글동글해서 잡기 쉬운 편',C:['#e6b074','#8a5a34','#6a4426'],S:[[0,-.12,0,.56,0],[0,.28,0,.52,1],[0,.86,0,.13,2]],
-  F:[['eye',0,-.18,-.08,.52,.085],['eye',0,.18,-.08,.52,.085],['chk',0,-.34,-.2,.42,.1],['chk',0,.34,-.2,.42,.1],['mth',0,0,-.2,.54,.075]]},
- {id:'bangul',n:'방울이',g:0,m:.9,gf:.58,fr:.4,d:'매끈한 물방울. 가볍지만 잘 미끄러진다',C:['#7fc4ff','#bfe4ff'],S:[[0,-.15,0,.6,0],[0,.38,0,.4,0],[0,.8,0,.2,1]],
-  F:[['eye',0,-.2,.02,.56,.085],['eye',0,.2,.02,.56,.085],['mth',0,0,-.1,.6,.075],['dot',0,-.3,.3,.42,.09]]},
- {id:'mongsil',n:'몽실이',g:1,m:1.5,gf:.8,fr:.6,d:'구름 솜을 두른 양. 푹신하지만 묵직하다',C:['#fbf8ff','#ffd9b8','#6a5a78'],S:[[0,0,0,.5,0],[-.38,.12,-.3,.36,0],[.38,.12,-.3,.36,0],[-.38,.12,.3,.36,0],[.38,.12,.3,.36,0],[0,.08,.62,.3,1],[-.22,-.52,0,.15,2],[.22,-.52,0,.15,2]],
-  F:[['eye',5,-.11,.04,.27,.06],['eye',5,.11,.04,.27,.06],['nos',5,0,-.06,.3,.05]]},
- {id:'hayang',n:'하양이',g:1,m:.8,gf:.52,fr:.35,d:'수줍은 꼬마 유령. 매끄러워서 손에서 빠져나간다',C:['#f4f0ff','#dcd4ff'],S:[[0,.15,0,.6,0],[0,-.42,0.34,.3,1],[-0.294,-.42,-0.17,.3,1],[0.294,-.42,-0.17,.3,1],[-.6,.1,.1,.15,1],[.6,.1,.1,.15,1]],
-  F:[['eye',0,-.2,.06,.56,.1],['eye',0,.2,.06,.56,.1],['mth',0,0,-.16,.58,.09],['chk',0,-.38,-.1,.44,.1],['chk',0,.38,-.1,.44,.1]]},
- {id:'ttakkeum',n:'따끔이',g:1,m:1.3,gf:.7,fr:.55,d:'꽃을 단 선인장. 팔만 걸리면 기울다가 떨어진다',C:['#6fc47a','#58a866','#ff8fb8'],S:[[0,-.3,0,.44,0],[0,.32,0,.4,0],[-.56,0,0,.2,1],[-.6,.34,0,.18,1],[.54,.2,0,.2,1],[.6,.52,0,.17,1],[0,.8,0,.14,2]],
-  F:[['eye',1,-.15,.04,.37,.075],['eye',1,.15,.04,.37,.075],['mth',1,0,-.1,.39,.07],['chk',1,-.27,-.06,.29,.08],['chk',1,.27,-.06,.29,.08]]},
- {id:'meokmul',n:'먹물이',g:1,m:1.2,gf:.62,fr:.45,d:'다리 다섯 달린 문어. 다리에 발이 걸리기도 한다',C:['#b07ae8','#9460d0'],S:[[0,.2,0,.58,0],[0.476,-.42,0.155,.22,1],[0,-.42,0.5,.22,1],[-0.476,-.42,0.155,.22,1],[-0.294,-.42,-0.405,.22,1],[0.294,-.42,-0.405,.22,1]],
-  F:[['eye',0,-.2,.04,.54,.09],['eye',0,.2,.04,.54,.09],['mth',0,0,-.16,.56,.08],['chk',0,-.36,-.1,.44,.1],['chk',0,.36,-.1,.44,.1]]},
+ /* n 이름, g 등급(0 일반), m 무게, gf 집게에 대한 마찰, fr 바닥 마찰, S 공들[x,y,z,r,색 번호], C 색, F 얼굴과 무늬[종류, 붙은 공, x,y,z, 크기] */
+ {id:'chap',d:'말랑한 찹쌀떡. 둥글어서 가운데만 잡으면 잘 들린다',n:'찹쌀이',g:0,m:1,gf:.95,fr:.55,C:['#fff4e2','#ffd9b8','#8fd16f'],S:[[0,0,0,.68,0],[-.3,-.56,.22,.2,1],[.3,-.56,.22,.2,1],[-.08,.76,0,.15,2],[.1,.84,0,.13,2]],
+  F:[['eye',0,-0.22,0.04,0.6,0.105],['eye',0,0.22,0.04,0.6,0.105],['mth',0,0,-0.13,0.63,0.065],['chk',0,-0.4,-0.08,0.492,0.1],['chk',0,0.4,-0.08,0.492,0.1]]},
+ {id:'napul',d:'귀가 긴 토끼 친구. 귀만 걸리면 미끄러져 빠진다',n:'나풀이',g:0,m:1.05,gf:.85,fr:.55,C:['#d6c4ff','#f0e8ff','#ffb8d4'],S:[[0,.3,0,.58,0],[0,-.42,0,.42,0],[-.27,.94,0,.18,0],[-.31,1.26,0,.17,0],[.27,.94,0,.18,0],[.31,1.26,0,.17,0],[-.4,-.36,.16,.14,1],[.4,-.36,.16,.14,1],[0,-.5,-.4,.15,1]],
+  F:[['eye',0,-0.2,0.02,0.5,0.095],['eye',0,0.2,0.02,0.5,0.095],['mth',0,0,-0.13,0.53,0.059],['chk',0,-0.36,-0.1,0.41,0.09],['chk',0,0.36,-0.1,0.41,0.09],['ear',3,0,-.1,.15,.075],['ear',5,0,-.1,.15,.075],['bel',1,0,0,.4,.24]]},
+ {id:'songi',d:'머리가 큰 버섯. 갓이 넓어 발이 잘 안 들어간다',n:'송이',g:0,m:1.2,gf:.84,fr:.5,C:['#fff1dc','#ff7a6a','#fff6e6'],S:[[0,-.36,0,.48,0],[0,.34,0,.62,1],[0.325,0.16,0.325,0.34,1],[-0.325,0.16,0.325,0.34,1],[-0.325,0.16,-0.325,0.34,1],[0.325,0.16,-0.325,0.34,1]],
+  F:[['eye',0,-0.17,0,0.42,0.085],['eye',0,0.17,0,0.42,0.085],['mth',0,0,-0.13,0.45,0.053],['chk',0,-0.3,-0.1,0.344,0.081],['chk',0,0.3,-0.1,0.344,0.081],['dot',1,-.26,.42,.34,.13],['dot',1,.3,.36,.38,.1],['dot',1,0,.6,.05,.14],['dot',1,.05,.2,.58,.08]]},
+ {id:'byeol',d:'뿔 하나 달린 아기 용. 묵직하고 미끄럽다',n:'별뿔이',g:0,m:1.4,gf:.6,fr:.45,C:['#86e4c8','#ffd75e','#5fc8ae','#fff6e6'],S:[[0,.36,.08,.56,0],[0,-.34,0,.44,0],[0,.96,.1,.15,1],[-.44,-.26,.18,.15,2],[.44,-.26,.18,.15,2],[0,-.42,-.5,.22,2],[-.22,-.7,.14,.16,2],[.22,-.7,.14,.16,2]],
+  F:[['eye',0,-0.2,0.02,0.48,0.092],['eye',0,0.2,0.02,0.48,0.092],['mth',0,0,-0.13,0.51,0.057],['chk',0,-0.35,-0.1,0.394,0.087],['chk',0,0.35,-0.1,0.394,0.087],['bel',1,0,0,.42,.25]]},
+ {id:'tori',n:'토리',g:0,m:1,gf:.82,fr:.5,d:'모자를 눌러쓴 도토리. 동글동글해서 잡기 쉬운 편',C:['#f0c088','#8a5a34','#6a4426'],S:[[0,-.12,0,.58,0],[0,.3,0,.54,1],[0,.9,0,.13,2]],
+  F:[['eye',0,-0.19,-0.1,0.52,0.095],['eye',0,0.19,-0.1,0.52,0.095],['mth',0,0,-0.24,0.55,0.059],['chk',0,-0.36,-0.22,0.426,0.09],['chk',0,0.36,-0.22,0.426,0.09]]},
+ {id:'bangul',n:'방울이',g:0,m:.9,gf:.58,fr:.4,d:'매끈한 물방울. 가볍지만 잘 미끄러진다',C:['#8fd0ff','#c8ecff'],S:[[0,-.15,0,.62,0],[0,.4,0,.4,0],[0,.82,0,.2,1]],
+  F:[['eye',0,-0.21,0,0.56,0.1],['eye',0,0.21,0,0.56,0.1],['mth',0,0,-0.15,0.59,0.062],['chk',0,-0.39,-0.12,0.459,0.095],['chk',0,0.39,-0.12,0.459,0.095],['dot',0,-.34,.3,.4,.09]]},
+ {id:'mongsil',n:'몽실이',g:1,m:1.5,gf:.8,fr:.6,d:'구름 솜을 두른 양. 푹신하지만 묵직하다',C:['#fdfaff','#ffe0c4','#7a6a88'],S:[[0,0,-.06,.52,0],[-.38,.14,-.3,.36,0],[.38,.14,-.3,.36,0],[-.4,.1,.22,.34,0],[.4,.1,.22,.34,0],[0,.5,-.05,.34,0],[0,.02,.52,.4,1],[-.22,-.54,.05,.15,2],[.22,-.54,.05,.15,2]],
+  F:[['eye',6,-0.13,0.04,0.35,0.07],['eye',6,0.13,0.04,0.35,0.07],['mth',6,0,-0.07,0.38,0.043],['chk',6,-0.24,-0.05,0.287,0.067],['chk',6,0.24,-0.05,0.287,0.067]]},
+ {id:'hayang',n:'하양이',g:1,m:.8,gf:.52,fr:.35,d:'수줍은 꼬마 유령. 매끄러워서 손에서 빠져나간다',C:['#f6f2ff','#dcd4ff'],S:[[0,.15,0,.62,0],[0,-0.42,0.36,0.3,1],[-0.312,-0.42,-0.18,0.3,1],[0.312,-0.42,-0.18,0.3,1],[-.62,.08,.1,.15,1],[.62,.08,.1,.15,1]],
+  F:[['eye',0,-0.21,0.06,0.56,0.11],['eye',0,0.21,0.06,0.56,0.11],['mth',0,0,-0.12,0.59,0.068],['chk',0,-0.4,-0.08,0.459,0.104],['chk',0,0.4,-0.08,0.459,0.104]]},
+ {id:'ttakkeum',n:'따끔이',g:1,m:1.3,gf:.7,fr:.55,d:'꽃을 단 선인장. 팔만 걸리면 기울다가 떨어진다',C:['#7fd48a','#62b870','#ff8fb8','#ffd75e'],S:[[0,-.3,0,.46,0],[0,.32,0,.44,0],[-.56,0,0,.2,1],[-.6,.34,0,.18,1],[.54,.2,0,.2,1],[.6,.52,0,.17,1],[0,.84,0,.16,2],[0,.92,.08,.08,3]],
+  F:[['eye',1,-0.15,0.02,0.39,0.078],['eye',1,0.15,0.02,0.39,0.078],['mth',1,0,-0.11,0.42,0.048],['chk',1,-0.28,-0.08,0.32,0.074],['chk',1,0.28,-0.08,0.32,0.074]]},
+ {id:'meokmul',n:'먹물이',g:1,m:1.2,gf:.62,fr:.45,d:'다리 다섯 달린 문어. 다리에 발이 걸리기도 한다',C:['#c08cf0','#a06cd8'],S:[[0,.2,0,.6,0],[0.476,-0.42,0.155,0.22,1],[0,-0.42,0.5,0.22,1],[-0.476,-0.42,0.155,0.22,1],[-0.294,-0.42,-0.405,0.22,1],[0.294,-0.42,-0.405,0.22,1]],
+  F:[['eye',0,-0.21,0.04,0.54,0.1],['eye',0,0.21,0.04,0.54,0.1],['mth',0,0,-0.13,0.57,0.062],['chk',0,-0.39,-0.1,0.443,0.095],['chk',0,0.39,-0.1,0.443,0.095]]},
  {id:'dalnim',n:'달님',g:2,m:1.8,gf:.5,fr:.45,d:'금빛 초승달. 납작하고 묵직해서 균형 잡기가 어렵다',C:['#ffd75e','#ffe9a0'],S:[[0.177,0.381,0,0.25,0],[-0.21,0.364,0,0.32,1],[-0.42,0,0,0.37,0],[-0.21,-0.364,0,0.32,1],[0.177,-0.381,0,0.25,0]],
-  F:[['eye',2,-.12,.07,.34,.07],['eye',2,.12,.07,.34,.07],['mth',2,0,-.08,.36,.065],['chk',2,-.22,-.04,.28,.075],['chk',2,.22,-.04,.28,.075]]},
- {id:'byeolttong',n:'별똥이',g:2,m:1.7,gf:.5,fr:.4,d:'하늘에서 떨어진 별. 무겁고 미끄러워 가장 어렵다',C:['#ffb86a','#ffe98a'],S:[[0,0,0,.48,0],[0,0.62,0,.24,1],[-0.59,0.192,0,.24,1],[-0.364,-0.502,0,.24,1],[0.364,-0.502,0,.24,1],[0.59,0.192,0,.24,1]],
-  F:[['eye',0,-.17,.04,.44,.08],['eye',0,.17,.04,.44,.08],['mth',0,0,-.12,.46,.075],['chk',0,-.3,-.08,.36,.09],['chk',0,.3,-.08,.36,.09]]}];
+  F:[['eye',2,-0.12,0.06,0.33,0.072],['eye',2,0.12,0.06,0.33,0.072],['mth',2,0,-0.07,0.36,0.045],['chk',2,-0.23,-0.05,0.271,0.068],['chk',2,0.23,-0.05,0.271,0.068]]},
+ {id:'byeolttong',n:'별똥이',g:2,m:1.7,gf:.5,fr:.4,d:'하늘에서 떨어진 별. 무겁고 미끄러워 가장 어렵다',C:['#ffc06a','#ffe98a'],S:[[0,0,0,.5,0],[0,0.6,0,.25,1],[-0.571,0.185,0,.25,1],[-0.353,-0.485,0,.25,1],[0.353,-0.485,0,.25,1],[0.571,0.185,0,.25,1]],
+  F:[['eye',0,-0.17,0.03,0.45,0.088],['eye',0,0.17,0.03,0.45,0.088],['mth',0,0,-0.11,0.48,0.055],['chk',0,-0.32,-0.08,0.369,0.084],['chk',0,0.32,-0.08,0.369,0.084]]}];
 /* 무게 중심이 원점에 오도록 공 위치를 옮겨 둔다 */
 for(const T of CLWT){let s=0,cx=0,cy=0,cz=0;for(const[x,y,z,r]of T.S){const w=r*r*r;s+=w;cx+=x*w;cy+=y*w;cz+=z*w}cx/=s;cy/=s;cz/=s;for(const q of T.S){q[0]-=cx;q[1]-=cy;q[2]-=cz}for(const f of T.F){/* 얼굴은 붙은 공 기준이라 그대로 */}T.R=Math.max(...T.S.map(([x,y,z,r])=>Math.hypot(x,y,z)+r))}
-const CLWM={e:{n:'쉬움',sc:1.22,nf:3,grip:68,mu:1.3,bo:.9},n:{n:'보통',sc:1,nf:3,grip:45,mu:.94,bo:.76},h:{n:'어려움',sc:1,nf:2,grip:32,mu:1.05,bo:.8}};
+const CLWM={e:{n:'쉬움',sc:1.22,nf:3,grip:60,mu:1.2,bo:.88},n:{n:'보통',sc:1,nf:3,grip:45,mu:.94,bo:.73},h:{n:'어려움',sc:1,nf:2,grip:28,mu:1.05,bo:.76}};
 /* 물리는 직접 만든 것: 공-공, 공-상자 접촉을 충격량으로 풀고, 마찰은 누르는 힘에 비례(쿨롱). 접촉을 무르게 풀어 봉제 인형처럼 눌린다 */
 function CLWSIM(o={}){
  const M={...CLWM[o.m||'n'],...(o.tune||{})},HW=3,TOP=7.5,L0=1.1,H=1/120,GR=22,CH=-1.2,HOME=[-2.1,2.1],LIM=2.55,IT=12,BETA=M.beta||.22,SLOP=.006,MUD=.6;
@@ -2986,15 +2986,22 @@ function CLWSIM(o={}){
 
 /* ── 달빛 인형뽑기: 화면과 조작 (물리는 clawsim.js). 인형·기계 그림은 모두 직접 만든 것 ── */
 {const W=360,Hh=640,WX=10,WY=56,WW=340,WH=392,FO=540,CY0=WY+214,ED=12.2,EH=8,TG=[0,2.7,0],TAU=Math.PI*2,GN=['일반','희귀','특급'];
- const BALL={},ball=k=>{let s=BALL[k];if(!s){s=BALL[k]=document.createElement('canvas');s.width=s.height=72;const c=s.getContext('2d'),g=c.createRadialGradient(26,22,2,36,36,36);g.addColorStop(0,mix(k,'#ffffff',.62));g.addColorStop(.42,k);g.addColorStop(.84,mix(k,'#2a1650',.36));g.addColorStop(1,mix(k,'#2a1650',.62));c.fillStyle=g;c.beginPath();c.arc(36,36,35.5,0,TAU);c.fill();c.save();c.clip();/* 아래쪽에 네온 빛이 살짝 묻는다 */const g2=c.createRadialGradient(44,66,2,44,66,30);g2.addColorStop(0,'#ff6fc870');g2.addColorStop(1,'#ff6fc800');c.fillStyle=g2;c.fillRect(0,0,72,72);/* 천 느낌의 잔점 */for(let i=0;i<70;i++){const a=i*2.399,r=Math.sqrt(i/70)*33;c.fillStyle=i%2?'#ffffff12':'#00000010';c.fillRect(36+Math.cos(a)*r,36+Math.sin(a)*r,1.6,1.6)}c.restore()}return s},
+ const BALL={},ball=k=>{let s=BALL[k];if(!s){s=BALL[k]=document.createElement('canvas');s.width=s.height=72;const c=s.getContext('2d'),g=c.createRadialGradient(25,21,2,36,36,36);g.addColorStop(0,mix(k,'#ffffff',.5));g.addColorStop(.5,k);g.addColorStop(1,mix(k,'#6a3a8a',.2));c.fillStyle=g;c.beginPath();c.arc(36,36,35.6,0,TAU);c.fill();c.save();c.clip();/* 보송한 천 느낌 */for(let i=0;i<60;i++){const a=i*2.399,r=Math.sqrt(i/60)*33;c.fillStyle=i%2?'#ffffff10':'#00000008';c.fillRect(36+Math.cos(a)*r,36+Math.sin(a)*r,1.6,1.6)}c.restore()}return s},
+ EDGE={},edge=k=>EDGE[k]||(EDGE[k]=mix(k,'#3a1f5a',.62)),
  METAL=(()=>{let s;return()=>{if(!s){s=document.createElement('canvas');s.width=s.height=48;const c=s.getContext('2d'),g=c.createRadialGradient(17,14,1,24,24,24);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#c9d2e6');g.addColorStop(.8,'#6a7390');g.addColorStop(1,'#3a4058');c.fillStyle=g;c.beginPath();c.arc(24,24,23.5,0,TAU);c.fill()}return s}})(),
  qrot=(q,x,y,z)=>{const[a,b,c,w]=q,ix=w*x+b*z-c*y,iy=w*y+c*x-a*z,iz=w*z+a*y-b*x,iw=-a*x-b*y-c*z;return[ix*w-iw*a-iy*c+iz*b,iy*w-iw*b-iz*a+ix*c,iz*w-iw*c-ix*b+iy*a]},
  sv=()=>{const d=ST.sv.clw=ST.sv.clw||{};d.c=d.c||{};d.n=d.n|0;d.w=d.w|0;if(Array.isArray(d.L))d.L={n:d.L};d.L=d.L||{};return d},PTS=[100,300,1000],GC=['#7a6fa8','#5f8bff','#ffb02a'],
  qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],kinds=d=>CLWT.filter(T=>d.c[T.id]>0).length;
  /* 얼굴: 붙은 공 위에 눈·볼·입을 그린다. 뒤로 돌아가면 안 보인다 */
- const feat=(c,t,x,y,s,fc)=>{const k=.45+.55*fc;if(t==='eye'){el(c,x,y,s*k,s,'#2a1a3a');el(c,x-s*.25*k,y-s*.3,s*.32*k,s*.32,'#ffffff')}else if(t==='chk'){c.globalAlpha=.55;el(c,x,y,s*k,s*.75,'#ff8fb0');c.globalAlpha=1}else if(t==='mth'){c.beginPath();c.arc(x,y-s*.3,s,.25*Math.PI,.75*Math.PI);c.strokeStyle='#5a2a3a';c.lineWidth=Math.max(1,s*.38);c.lineCap='round';c.stroke()}else if(t==='nos'){el(c,x,y,s*k,s*.8,'#ff7aa8')}else if(t==='bel'){c.globalAlpha=.4;el(c,x,y,s*k,s,'#ffffff');c.globalAlpha=1}else{c.globalAlpha=.9;el(c,x,y,s*k,s,'#fff6e6');c.globalAlpha=1}};
+ const feat=(c,t,x,y,s,fc,bx,by,br)=>{const k=.4+.6*fc;if(t==='eye'){el(c,x,y,s*k,s*1.12,'#3a2440');el(c,x-s*.28*k,y-s*.4,s*.42*k,s*.42,'#ffffff');el(c,x+s*.3*k,y+s*.42,s*.18*k,s*.18,'#ffffffd0')}
+  else if(t==='chk'){c.globalAlpha=.6;el(c,x,y,s*1.15*k,s*.72,'#ff8fb0');c.globalAlpha=1}
+  else if(t==='mth'){c.strokeStyle='#6a3048';c.lineWidth=Math.max(1,s*.34);c.lineCap='round';c.beginPath();c.arc(x-s*.5*k,y-s*.2,s*.5*k,.1*Math.PI,.95*Math.PI);c.stroke();c.beginPath();c.arc(x+s*.5*k,y-s*.2,s*.5*k,.05*Math.PI,.9*Math.PI);c.stroke()}
+  else if(t==='nos'){el(c,x,y,s*k,s*.7,'#ff7aa8')}
+  else{c.save();c.beginPath();c.arc(bx,by,br,0,TAU);c.clip();if(t==='bel'){c.globalAlpha=.75;el(c,x,y,s*k,s*1.05,'#fffaf0')}else if(t==='ear'){el(c,x,y,s*k,s*1.5,'#ffa8c8')}else if(t==='pnk'){el(c,x,y,s*k,s,'#ff8fb8')}else el(c,x,y,s*k,s,'#fff6e6');c.globalAlpha=1;c.restore()}};
+ /* 인형 그리기: 먼저 짙은 테두리를 한 번에 깔고 그 위에 공을 얹어, 공 여러 개가 한 덩어리 봉제 인형으로 보이게 한다. L=[{x,y,r,ry,k,i,v:공 중심에서 눈 쪽}] 는 먼 것부터 */
+ const paint=(c,T,L,ol,vec,pj)=>{for(const o of L){c.fillStyle=edge(o.k);c.beginPath();c.ellipse(o.x,o.y,o.r+ol,o.ry+ol,0,0,TAU);c.fill()}for(const o of L){c.drawImage(ball(o.k),o.x-o.r,o.y-o.ry,o.r*2,o.ry*2);for(const f of T.F)if(f[1]===o.i){const v=vec(f),fc=o.fc(v);if(fc>.1){const q=pj(o,v);feat(c,f[0],q[0],q[1],f[5]*q[2],fc,o.x,o.y,o.r)}}}};
  /* 인형 하나를 크게 그리기(뽑았을 때 보여 주기, 나중에 도감): 정면에서 보는 평행 투영 */
- const drawDoll=(c,k,cx,cy,sc,q)=>{const T=CLWT[k],it=T.S.map((s,i)=>{const p=qrot(q,s[0],s[1],s[2]);return{p,r:s[3],col:T.C[s[4]],i}}).sort((a,b)=>a.p[2]-b.p[2]);for(const o of it){const x=cx+o.p[0]*sc,y=cy-o.p[1]*sc,r=o.r*sc;c.drawImage(ball(o.col),x-r,y-r,r*2,r*2);for(const f of T.F)if(f[1]===o.i){const v=qrot(q,f[2],f[3],f[4]),m=Math.hypot(...v),fc=v[2]/m;if(fc>.12)feat(c,f[0],x+v[0]*sc,y-v[1]*sc,f[5]*sc,fc)}}};
+ const drawDoll=(c,k,cx,cy,sc,q)=>{const T=CLWT[k],L=T.S.map((s,i)=>{const p=qrot(q,s[0],s[1],s[2]);return{p,x:cx+p[0]*sc,y:cy-p[1]*sc,r:s[3]*sc,ry:s[3]*sc,k:T.C[s[4]],i,fc:v=>v[2]/Math.hypot(v[0],v[1],v[2])}}).sort((a,b)=>a.p[2]-b.p[2]);paint(c,T,L,Math.max(1.2,sc*.035),f=>qrot(q,f[2],f[3],f[4]),(o,v)=>[o.x+v[0]*sc,o.y-v[1]*sc,sc])};
  let mo=null;const motor=(v,f)=>{if(!AC||!ST.snd||AC.state!=='running')return;try{if(!mo){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';lp.type='lowpass';lp.frequency.value=420;g.gain.value=0;o.connect(lp);lp.connect(g);g.connect(mg);o.start();mo={o,g}}const t=AC.currentTime;mo.g.gain.cancelScheduledValues(t);mo.g.gain.setTargetAtTime(v,t,.04);mo.g.gain.setTargetAtTime(0,t+.18,.06);mo.o.frequency.setTargetAtTime(f,t,.05)}catch(e){}};
  reg('clw',{n:'달빛 인형뽑기',ow:1,how:['<b>왼쪽 조이스틱</b>으로 집게를 좌우, 앞뒤로 옮기고 <b>오른쪽 큰 버튼</b>으로 내립니다. 20초가 지나면 저절로 내려갑니다.','집게는 줄에 매달려 있어서 <b>움직이면 흔들립니다</b>. 흔들림이 잦아든 뒤에 내리면 더 정확합니다.','<b>옆에서 보기</b>를 누르면 앞뒤 거리를 확인할 수 있습니다. 바닥의 동그란 표시가 집게 바로 아래입니다.','확률로 정해 둔 것이 아니라 <b>세 발이 실제로 닿아야</b> 잡힙니다. 몸통 가운데를 잡으면 안정적이고, 귀나 팔만 걸리면 기울다가 떨어집니다.','떨어진 인형은 그 자리에 남습니다. 왼쪽 앞 <b>배출구</b>에 걸치거나 다른 인형을 밀어 넣어도 성공입니다.','<b>1분 도전</b>은 60초 동안 뽑은 인형 점수로 랭킹에 오릅니다. 일반 100점, 희귀 300점, 특급 1000점이고 연달아 성공하면 100점씩 더 붙습니다. 모두 보통 기계로 합니다.','<b>자유 뽑기</b>에서 5번 연속 놓치면 집게 힘이 조금 세집니다. 뽑은 인형은 <b>도감</b>에서 돌려 볼 수 있습니다.'],rec:()=>{const d=ST.sv.clw;return ST.best.clw?`1분 도전 최고 ${fmt(ST.best.clw)}점`:d&&d.w?`뽑은 인형 ${fmt(d.w)}개`:''},
   icon(c){rr(c,3,3,58,58,12,'#2a1a5e',INK,2.4);el(c,46,15,7,7,'#ffe98a');el(c,49,13,6,6,'#2a1a5e');line(c,30,5,30,16,'#c9d2e6',2.4);for(const[a,b]of[[-11,34],[0,36],[11,34]]){c.beginPath();c.moveTo(30,17);c.quadraticCurveTo(30+a*1.3,22,30+a,b-6);c.lineTo(30+a*.55,b);c.strokeStyle='#c9d2e6';c.lineWidth=2.6;c.lineCap='round';c.stroke()}el(c,30,17,4,4,'#8a93b0',INK,1.4);el(c,30,46,11,10,'#fff6e6',INK,1.8);el(c,26.5,44.5,1.4,1.6,'#2a1a3a');el(c,33.5,44.5,1.4,1.6,'#2a1a3a');el(c,23,48,2,1.5,'#ff8fb0');el(c,37,48,2,1.5,'#ff8fb0')},
@@ -3038,12 +3045,12 @@ function CLWSIM(o={}){
     /* 위쪽 레일과 줄걸이 */
     {const a=P(-HW,TOP,S.cz),b=P(HW,TOP,S.cz);line(c,a[0],a[1],b[0],b[1],'#1a1436',7);line(c,a[0],a[1]-1,b[0],b[1]-1,'#6a7390',2.4);const q=P(S.cx,TOP,S.cz),s=q[3];rr(c,q[0]-s*.5,q[1]-s*.22,s,s*.44,s*.1,'#8a93b0','#2a2448',1.4);rr(c,q[0]-s*.3,q[1]-s*.12,s*.6,s*.14,s*.05,'#ffd75e')}
     /* 깊이 순서로: 인형 공, 울타리, 집게 */
-    const IT=[];for(const o of sim.D){const Tt=CLWT[o.k];o._f=null;for(let i=0;i<o.P.length;i++){const p=o.P[i],q=P(p[0],p[1],p[2]);IT.push({z:q[2],t:0,x:q[0],y:q[1],r:Tt.S[i][3]*q[3],k:Tt.C[Tt.S[i][4]],o,i,s:q[3]})}}
+    const IT=[];for(const o of sim.D){const q=P(o.p[0],o.p[1],o.p[2]);IT.push({z:q[2],t:0,o,s:q[3]})}
     for(const f of[[[CH,0,1.2],[CH,0,HW],[CH,.84,HW],[CH,.84,1.2]],[[-HW,0,1.2],[CH,0,1.2],[CH,.84,1.2],[-HW,.84,1.2]]]){const m=P((f[0][0]+f[1][0])/2,.42,(f[0][2]+f[1][2])/2);IT.push({z:m[2],t:4,f})}
     const hq=P(...S.hub),cq=P(S.cx,TOP,S.cz);IT.push({z:hq[2]+.02,t:3});IT.push({z:hq[2],t:2,x:hq[0],y:hq[1],s:hq[3]});
     for(let i=0;i<sim.K.length-1;i++){const kb=sim.K[i+1],q=P(kb[0],kb[1],kb[2]);let pv;if(kb[8]===0){const ph=kb[7]/sim.M.nf*TAU+Math.PI/2,r0=.28*sim.M.sc,cs=Math.cos(ph),sn=Math.sin(ph);pv=P(S.hub[0]+(S.ex[0]*cs+S.ez[0]*sn)*r0,S.hub[1]+(S.ex[1]*cs+S.ez[1]*sn)*r0-.1,S.hub[2]+(S.ex[2]*cs+S.ez[2]*sn)*r0)}else{const k0=sim.K[i];pv=P(k0[0],k0[1],k0[2])}IT.push({z:q[2],t:1,x:q[0],y:q[1],r:kb[3]*q[3],px:pv[0],py:pv[1],tip:kb[8]===3})}
     IT.sort((a,b)=>b.z-a.z);
-    for(const o of IT){if(o.t===0){const d=o.o,sq=d.sq,rx=o.r*(1+sq*.1),ry=o.r*(1-sq*.15);c.drawImage(ball(o.k),o.x-rx,o.y-ry,rx*2,ry*2);const Tt=CLWT[d.k];for(const f of Tt.F)if(f[1]===o.i){const v=qrot(d.q,f[2],f[3],f[4]),p=d.P[o.i],ex=eye[0]-p[0],ey=eye[1]-p[1],ez=eye[2]-p[2],fc=(v[0]*ex+v[1]*ey+v[2]*ez)/(Math.hypot(v[0],v[1],v[2])*Math.hypot(ex,ey,ez));if(fc>.12){const q=P(p[0]+v[0],p[1]+v[1],p[2]+v[2]);feat(c,f[0],q[0],q[1],f[5]*q[3],fc)}}}
+    for(const o of IT){if(o.t===0){const d=o.o,sq=d.sq,Tt=CLWT[d.k],L=d.P.map((p,i)=>{const q=P(p[0],p[1],p[2]),r=Tt.S[i][3]*q[3];return{p,z:q[2],x:q[0],y:q[1],r:r*(1+sq*.1),ry:r*(1-sq*.15),k:Tt.C[Tt.S[i][4]],i,fc:v=>{const ex=eye[0]-p[0],ey=eye[1]-p[1],ez=eye[2]-p[2];return(v[0]*ex+v[1]*ey+v[2]*ez)/(Math.hypot(v[0],v[1],v[2])*Math.hypot(ex,ey,ez))}}}).sort((a,b)=>b.z-a.z);paint(c,Tt,L,Math.max(1,o.s*.036),f=>qrot(d.q,f[2],f[3],f[4]),(q,v)=>{const w=P(q.p[0]+v[0],q.p[1]+v[1],q.p[2]+v[2]);return[w[0],w[1],w[3]]})}
      else if(o.t===1){c.lineCap='round';line(c,o.px,o.py,o.x,o.y,'#3a4058',o.r*2.1);line(c,o.px,o.py,o.x,o.y,'#aeb8d0',o.r*1.3);c.drawImage(METAL(),o.x-o.r,o.y-o.r,o.r*2,o.r*2);if(o.tip)el(c,o.x,o.y,o.r*.55,o.r*.55,'#ff7ab8')}
      else if(o.t===2){const s=o.s;c.drawImage(METAL(),o.x-s*.42,o.y-s*.36,s*.84,s*.72);rr(c,o.x-s*.2,o.y-s*.52,s*.4,s*.3,s*.06,'#5a6280','#2a2448',1);el(c,o.x,o.y-s*.02,s*.12,s*.1,'#ff5fb8')}
      else if(o.t===3){line(c,cq[0],cq[1],hq[0],hq[1]-hq[3]*.4,'#0a0420',2.6);line(c,cq[0],cq[1],hq[0],hq[1]-hq[3]*.4,'#d8dcec',1.2)}
