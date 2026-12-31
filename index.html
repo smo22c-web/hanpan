@@ -218,7 +218,7 @@ body.in.mbfull #bk{flex-direction:column;justify-content:center;padding:0 4px;wi
 <script>
 'use strict';
 /* ───────── 한판 놀이터: 뼈대 ───────── */
-const VER='1231-31',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
+const VER='1231-32',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=n=>Math.random()*n|0,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fmt=n=>Math.round(n).toLocaleString('ko-KR'),pick=a=>a[ri(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,t)=>{const k=a+b+t;if(MX[k])return MX[k];const x=hex(a),y=hex(b);return MX[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const sh=(c,f,s,lw=2.6)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.lineJoin=c.lineCap='round';c.stroke()}},el=(c,x,y,a,b,f,s,lw,r=0)=>{c.beginPath();c.ellipse(x,y,Math.max(0,a),Math.max(0,b),r,0,TAU);sh(c,f,s,lw)},rr=(c,x,y,w,h,r,f,s,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);sh(c,f,s,lw)},poly=(c,p,f,s,lw)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?'lineTo':'moveTo'](p[i],p[i+1]);c.closePath();sh(c,f,s,lw)};
@@ -1231,7 +1231,7 @@ function mkTable(E,opt,S,h,emit,lim=0){const s=E.new(S,opt),t={s,S,v:0,dl:0,dead
 const AVN=['수달','여우','곰','토끼','너구리','부엉이','고양이','펭귄'],ADJ=['느긋한','용감한','졸린','씩씩한','수줍은','엉뚱한','배고픈','신난','똑똑한','말없는'];
 const newMe=()=>{const av=ri(8);return{av,nm:pick(ADJ)+' '+AVN[av]}};if(!ST.me)ST.me=newMe();
 const cut=(s,n)=>[...String(s??'')].slice(0,n).join('');
-const BNM=['민트초코','새벽감성','퇴근하고싶다','귤까는중','부산갈매기','김치볶음밥','졸린햄스터','월요병환자','치킨은진리','달빛산책','콩떡이','라면끓이는중','겨울바다','주말만기다려','말랑콩','소금빵','꾸벅꾸벅','오늘도화이팅','감자튀김','별헤는밤','초보입니다','한판만더','이불밖은위험','단무지','고구마라떼','빗소리','동네고수','느림보거북','아침형인간','야식금지','솜사탕','도토리묵','하품하는곰','번개손','럭키세븐','물만두','캠핑가고파','낮잠대장','모래시계','웃음참기','버블티','은하수','자두사탕','바람개비','딸기우유','깍두기','해질녘','방구석고수','쌀떡볶이','오후세시','무지개떡','찹쌀도넛','산책러','집에가고싶다','커피한잔','눈꽃빙수','비오는날','두부조림','하늘바라기','꿀잠예약'],botNm=u=>{let x=pick(BNM),k=0;while(u&&u.has(x)&&k++<60)x=pick(BNM);u&&u.add(x);return x};
+const BNM=['민트초코','새벽감성','귤까는중','부산갈매기','김치볶음밥','졸린햄스터','월요병환자','치킨은진리','달빛산책','콩떡이','겨울바다','말랑콩','소금빵','꾸벅꾸벅','감자튀김','별헤는밤','초보입니다','한판만더','단무지','고구마라떼','빗소리','동네고수','느림보거북','아침형인간','야식금지','솜사탕','도토리묵','하품하는곰','번개손','럭키세븐','물만두','캠핑가고파','낮잠대장','모래시계','웃음참기','버블티','은하수','자두사탕','바람개비','딸기우유','깍두기','해질녘','방구석고수','쌀떡볶이','오후세시','무지개떡','찹쌀도넛','산책러','커피한잔','눈꽃빙수','비오는날','두부조림','하늘바라기','꿀잠예약','호두과자','밤양갱','콩나물'],botNm=u=>{let x=pick(BNM),k=0;while(u&&u.has(x)&&k++<60)x=pick(BNM);u&&u.add(x);return x};
 const botSeats=(n)=>{const used=new Set([ST.me.av]),un=new Set([ST.me.nm]),o=[];while(o.length<n){const a=ri(8);if(used.has(a))continue;used.add(a);o.push({nm:botNm(un),av:a,bot:1})}return o};
 /* ── 방 ── */
 const EMO=['안녕하세요','좋은 수네요','아이고!','빨리 두세요','고맙습니다','한 판 더 해요'];
@@ -2940,6 +2940,10 @@ function orient(id){const want=id==='P'?'portrait':id&&LAND.has(id)?'landscape':
 {const p1=play,h1=home,z1=openZone;play=function(id,push=1){document.body.classList.remove('mbfull');try{RK.show(id)}catch(e){}const r=p1(id,push);try{MUS.play(id==='mbl'?'marble':id==='pang'?'pang':id==='sky'||id==='ninja'?'':ZN.arc.ids.includes(id)||ZN.puzz.ids.includes(id)?'play':id==='_mp'?MUS.name||'park':'park')}catch(e){}orient(null);return r};home=function(){document.body.classList.remove('mbfull');orient(null);try{MUS.play('park')}catch(e){}const r9=h1.apply(this,arguments);return r9};openZone=function(){document.body.classList.remove('mbfull');orient(null);try{MUS.play('park')}catch(e){}return z1.apply(this,arguments)}}
 
 if(G.num)G.num.hid=1;
+
+/* 게임하는 동안 화면이 꺼지지 않게 한다 */
+const WAKE=(()=>{let L=null,want=0;const on=async()=>{want=1;if(L||!navigator.wakeLock||document.hidden)return;try{L=await navigator.wakeLock.request('screen');L.addEventListener('release',()=>{L=null})}catch(e){L=null}},off=()=>{want=0;try{L&&L.release()}catch(e){}L=null};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want)on()});return{on,off}})();
+{const p2=play,h2=home,z2=openZone;play=function(){const r=p2.apply(this,arguments);try{WAKE.on()}catch(e){}return r};home=function(){try{WAKE.off()}catch(e){}return h2.apply(this,arguments)};openZone=function(){try{WAKE.off()}catch(e){}return z2.apply(this,arguments)}}
 
 boot();
 </script></body></html>
