@@ -269,13 +269,18 @@ body.in.mbfull #bk{flex-direction:column;justify-content:center;padding:0 4px;wi
 .tdc img{width:44px;height:44px;flex:none;border-radius:10px}.tdc span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.tdc b{font:400 18px 'Jua',sans-serif}.tdc small{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tdc i{flex:none;font-style:normal;font:400 15px 'Jua',sans-serif;background:#ffd75e;color:#2a1f7a;border-radius:12px;padding:5px 12px}.tdc.ok{background:linear-gradient(180deg,#3aa76a,#23804c);box-shadow:0 4px 0 #17603a}.tdc.ok i{background:#fff;color:#23804c}
 html.big .gl,html.big .menu,html.big .how,html.big .stl,html.big .sh p,html.big #gb{zoom:1.14}
+
+/* 수박 만들기: 밝은 하늘 배경에서도 글자가 또렷하게 */
+body.fbd #gt{color:#6a3a2a;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 8px #fff}body.fbd #bk{background:#ffffffd0;color:#6a3a2a}body.fbd #bk *{color:#6a3a2a}body.fbd #hd .ib{color:#6a3a2a;filter:drop-shadow(0 0 3px #fff)}
+body.fbd #gb{color:#6a3a2a;text-shadow:0 0 6px #fff}body.fbd #gb i{color:#d8437a}body.fbd #rk3{background:#ffffffc8;color:#5a3a2a}body.fbd #rk3 i{color:#d8437a}
+body.fbn #gt{text-shadow:0 1px 3px #0008}
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas><div id="home"><div id="hm"></div></div>
 <div id="game"><div id="hd"><button class="ib" id="bk" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><b id="gt"></b><button class="ib tx" id="jbb" hidden>족보</button><button class="ib" id="cub" aria-label="꾸미기" hidden><svg viewBox="0 0 24 24"><path d="M14.500 4.500l5 5L10 19H5v-5z"/><path d="M12 7l5 5"/><path d="M3.500 21.500h17" stroke-width="2"/></svg></button><button class="ib" id="gdb" hidden><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path class="bl" d="M12 3a6 6 0 0 0-3.700 10.700c.7.6 1 1.200 1 2.300h5.400c0-1.100.3-1.700 1-2.300A6 6 0 0 0 12 3z"/></svg></button><button class="ib" id="emo" aria-label="인사 보내기" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M9 10.500v.1M12 10.500v.1M15 10.500v.1"/></svg></button><button class="ib" id="gs"><svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="on" d="M15.500 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/><path class="of" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button class="ib" id="hq" aria-label="도움말"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.300"/><path d="M9.300 9.300q.5-2.600 2.900-2.500 2.500.2 2.400 2.300-.1 1.500-1.700 2.300-1 .6-1 2"/><path d="M12 16.900v.1"/></svg></button></div><div id="gb"></div><button type="button" id="rk3" hidden></button><div id="stage"></div><div id="eml" hidden></div></div><div id="ov" hidden></div><div id="inv" role="alert"></div>
 <script>
 'use strict';
 /* ───────── 한판 놀이터: 뼈대 ───────── */
-const VER='0101-10',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
+const VER='0101-11',TAU=Math.PI*2,INK='#1d2b33',$=i=>document.getElementById(i),LWK=1,MX={},PC={},IC={},touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),ri=n=>Math.random()*n|0,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fmt=n=>Math.round(n).toLocaleString('ko-KR'),pick=a=>a[ri(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const hex=c=>{c=c.slice(1);if(c.length===3)c=[...c].map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},mix=(a,b,t)=>{const k=a+b+t;if(MX[k])return MX[k];const x=hex(a),y=hex(b);return MX[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const sh=(c,f,s,lw=2.6)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.lineJoin=c.lineCap='round';c.stroke()}},el=(c,x,y,a,b,f,s,lw,r=0)=>{c.beginPath();c.ellipse(x,y,Math.max(0,a),Math.max(0,b),r,0,TAU);sh(c,f,s,lw)},rr=(c,x,y,w,h,r,f,s,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);sh(c,f,s,lw)},poly=(c,p,f,s,lw)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?'lineTo':'moveTo'](p[i],p[i+1]);c.closePath();sh(c,f,s,lw)};
@@ -577,11 +582,89 @@ function gDraw(c,w){const g=GA,k=w/GW;c.save();c.scale(k,k);if(g.sk>0)c.translat
  if(!g.end){const z=g.cd>0?clamp(1-g.cd/.3,0,1):1,r=GRR[g.n],x=clamp(g.x,r+1,GW-r-1);if(z>0){c.globalAlpha=.3*z;line(c,x,GL,x,GH,'#c08a4a',2);c.globalAlpha=1;gBall(c,x,GL-r-3,r*z,g.n)}}
  for(const o of g.b)gBall(c,o.x,o.y,gR(o),o.l,o.rot);for(const f of g.fx){const a=1-f.t/.6;c.globalAlpha=a;el(c,f.x,f.y,f.r*(1+f.t*1.4),f.r*(1+f.t*1.4),0,f.c,5*a+1);for(let i=0;i<8;i++){const q=i*TAU/8;star(c,f.x+Math.cos(q)*f.r*(1+f.t*2),f.y+Math.sin(q)*f.r*(1+f.t*2),5*a,'#ffd34d')}mtx(c,f.s,f.x,f.y-f.t*40,18,'#ff6a4a','#ffffff',4);c.globalAlpha=1}if(g.pt)for(const p of g.pt){c.globalAlpha=clamp(1-p.t/.6,0,1);el(c,p.x,p.y,p.r,p.r,p.k)}c.globalAlpha=1;if(g.cm){c.globalAlpha=clamp(g.cm.t*2.5,0,1);mtx(c,g.cm.s,clamp(g.cm.x,50,GW-50),g.cm.y-46-(1-g.cm.t)*24,24,'#ff3a6a','#ffffff',6);c.globalAlpha=1}if(g.ov>.2&&!g.end){c.globalAlpha=.6+.4*Math.sin(performance.now()/70);mtx(c,'넘치기 직전!',GW/2,GL+18,15,'#ff3a4a','#ffffff',4);c.globalAlpha=1}c.restore();if(g.bn){const a=clamp(g.bn.t*2.5,0,1),s=1+clamp(g.bn.t-1.4,0,.3)*1.6;c.globalAlpha=a;mtx(c,g.bn.s,GW/2,GH*.36,30*s,'#ffd34d','#a8421a',8);c.globalAlpha=1}c.restore()}
 const gNx=()=>{const k='gnx'+GA.q;if(IC[k])return IC[k];const[v,c]=off(44,44,2);gBall(c,22,24,Math.min(17,GRR[GA.q]*.62),GA.q);return IC[k]=v.toDataURL()};
-reg('mrg',{n:'수박 만들기',how:['좌우로 움직이다 손을 떼면 과일이 떨어집니다.','같은 과일끼리 닿으면 더 큰 과일이 됩니다. 수박까지 키워 보세요.','과일이 위쪽 선을 넘은 채로 멈추면 끝납니다.'],icon(c){gBall(c,24,40,20,9);gBall(c,49,46,12,4);gBall(c,45,20,13,7);gBall(c,15,13,8,1)},
-start(h){gNew();const g=GA;g.done=()=>h.score(g.s,()=>{h.clear();G.mrg.start(h)});h.el.innerHTML='<div class="fx" id="gf"></div><img alt="과일 순서" style="width:min(100%,330px);flex:none;margin-top:6px" src="'+gRow()+'">';const cv=h.cv(GW,GH,$('gf'));let dn=0;const mv=e=>{g.x=clamp(cv.pos(e)[0],0,GW)};
- h.on(cv.v,'pointerdown',e=>{e.preventDefault();dn=1;try{cv.v.setPointerCapture(e.pointerId)}catch{}mv(e)});h.on(cv.v,'pointermove',e=>{if(dn||e.pointerType==='mouse')mv(e)});h.on(cv.v,'pointerup',()=>{if(dn)gDrop();dn=0});h.on(cv.v,'pointercancel',()=>{dn=0});
- h.on(window,'keydown',e=>{if(e.code==='Space'){e.preventDefault();gDrop()}else if(e.code==='ArrowLeft')g.x=clamp(g.x-14,0,GW);else if(e.code==='ArrowRight')g.x=clamp(g.x+14,0,GW)});
- h.loop(dt=>{cv.fit();if(!g.end&&dt)gStep(dt);gDraw(cv.c,GW);h.bar(`<span><i>${fmt(g.s)}</i>점</span><span style="display:flex;align-items:center;gap:6px">다음<img alt="다음 과일" src="${gNx()}" style="width:32px;height:32px"></span>`)})}});
+
+/* ── 수박 만들기: 그림과 화면 (물리·점수는 fruit.js 그대로). 과일은 모두 정확한 원이고, 보이는 외곽선 바깥이 곧 부딪히는 원이다 ── */
+{const MOL='#4a2a2e',OW=.085,MC=[['#c0224c','#8e1438'],['#ff6f8a','#f24e6e'],['#aa7df0','#8c5cdc'],['#ffe640','#f7ca22'],['#ffa630','#f58616'],['#f64a34','#d82c20'],['#d4e068','#b6ca4a'],['#ffc8ca','#ff9caa'],['#b8e58a','#96d268'],['#52c05a','#30a040']],
+ JC=['#d8325e','#ff7a94','#b48af4','#ffe860','#ffb040','#ff6a50','#dce878','#ffc0c8','#c0ea94','#62cc68'],NMK=['체리','딸기','포도','레몬','오렌지','사과','배','복숭아','멜론','수박'];
+ const P=(c,d,f,s,w)=>{const p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w;c.lineJoin=c.lineCap='round';c.stroke(p)}},
+ E=(c,x,y,rx,ry,f,s,w,rot=0)=>{c.beginPath();c.ellipse(x,y,rx,ry,rot,0,TAU);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}},
+ stem=(c,lf=1)=>{P(c,'M-.05 -1.05 L-.05 -.74 Q0 -.7 .05 -.74 L.05 -1.05Z','#8a5a30',MOL,.04);if(lf&1)P(c,'M.05 -.8 Q.28 -1.02 .56 -.8 Q.3 -.66 .05 -.8Z','#74c84e',MOL,.04);if(lf&2)P(c,'M-.05 -.8 Q-.28 -1.02 -.56 -.8 Q-.3 -.66 -.05 -.8Z','#74c84e',MOL,.04)};
+ /* 몸통: 색, 무늬, 꼭지. 모두 원 안에서만 그려진다 */
+ const body=(c,l)=>{const[a,b]=MC[l];c.save();c.beginPath();c.arc(0,0,1-OW*.5,0,TAU);c.clip();const g=c.createRadialGradient(-.35,-.42,.1,0,0,1.15);g.addColorStop(0,mix(a,'#ffffff',.3));g.addColorStop(.45,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(-1,-1,2,2);
+  if(l===0)stem(c);
+  else if(l===1){for(const[x,y]of[[-.66,-.16],[.66,-.16],[-.76,.3],[.76,.3],[-.44,.66],[.44,.66],[0,.78],[-.2,-.34],[.2,-.34],[-.5,-.42],[.5,-.42]])E(c,x,y,.045,.075,'#fff2b8',0,0);P(c,'M-.95 -.58 L-.62 -.46 L-.42 -.7 L-.2 -.44 L0 -.7 L.2 -.44 L.42 -.7 L.62 -.46 L.95 -.58 L.95 -1.2 L-.95 -1.2Z','#6cc852',MOL,.045)}
+  else if(l===2){for(const[x,y]of[[-.5,-.5],[.5,-.5],[-.82,.08],[.82,.08],[-.5,.62],[.5,.62],[0,.86],[0,-.16],[-.3,.26],[.3,.26]])E(c,x,y,.36,.36,'#b890f650','#c8a8fa',.04);stem(c)}
+  else if(l===3){for(let i=0;i<9;i++)E(c,Math.cos(i*2.4)*(.5+i*.04),Math.sin(i*2.4)*(.5+i*.04)+.1,.025,.025,'#e8b81a');stem(c)}
+  else if(l===4){for(let i=0;i<12;i++)E(c,Math.cos(i*2.4)*(.45+i*.036),Math.sin(i*2.4)*(.45+i*.036)+.12,.025,.025,'#e87a10');let d='';for(let i=0;i<10;i++){const q=i/10*TAU-Math.PI/2,r=i%2?.13:.3;d+=(i?'L':'M')+(Math.cos(q)*r).toFixed(3)+' '+(Math.sin(q)*r-.74).toFixed(3)}P(c,d+'Z','#5fc04a',MOL,.04)}
+  else if(l===5){for(const x of[-.5,-.25,.25,.5])P(c,`M${x*.5} -1 Q${x*1.5} -.55 ${x*1.25} -.1`,0,'#ff8a6a90',.06);stem(c)}
+  else if(l===6){for(let i=0;i<16;i++)E(c,Math.cos(i*2.4)*(.3+i*.04),Math.sin(i*2.4)*(.3+i*.04)+.15,.022,.022,'#8a9a34');stem(c,3)}
+  else if(l===7){P(c,'M0 -1 Q-.14 -.6 0 -.22',0,'#f4849a',.055);const q=c.createRadialGradient(0,.75,.05,0,.75,.9);q.addColorStop(0,'#ff8ea060');q.addColorStop(1,'#ff8ea000');c.fillStyle=q;c.fillRect(-1,-1,2,2);stem(c,3)}
+  else if(l===8){c.save();c.globalAlpha=.8;for(let i=-5;i<6;i++){P(c,`M${i*.34-1} -1 L${i*.34+1} 1`,0,'#e6f8cc',.035);P(c,`M${i*.34+1} -1 L${i*.34-1} 1`,0,'#e6f8cc',.035)}c.restore();P(c,'M-.24 -.9 L.24 -.9 L.24 -.77 L.07 -.77 L.07 -.6 L-.07 -.6 L-.07 -.77 L-.24 -.77Z','#5cae3c',MOL,.04)}
+  else{for(const x of[-.86,-.46,.46,.86])P(c,`M${x} 1.1 Q${x*.86-.06} .7 ${x*.96} .45 Q${x*1.06+.05} .2 ${x*.98} -.1 L${x*1.28} -.1 L${x*1.3} 1.1Z`,'#1f7a32');for(const x of[-.2,.2])P(c,`M${x} 1.1 Q${x-.05} .9 ${x} .74 L${x*2.1} .74 L${x*2.2} 1.1Z`,'#1f7a32');P(c,'M-.3 -.44 L-.32 -.76 L-.15 -.6 L0 -.82 L.15 -.6 L.32 -.76 L.3 -.44Z','#ffd53e',MOL,.045);E(c,0,-.54,.05,.05,'#ff6a9a')}
+  /* 윤기 */c.lineCap='round';c.beginPath();c.arc(0,0,.74,3.45,4.05);c.strokeStyle='#ffffffa8';c.lineWidth=.1;c.stroke();E(c,-.66,-.22,.05,.05,'#ffffffa8');c.restore();
+  c.beginPath();c.arc(0,0,1-OW*.5,0,TAU);c.strokeStyle=MOL;c.lineWidth=OW;c.stroke()};
+ /* 얼굴. m: 0 평소, 1 눈 깜빡, 2 놀람(떨어지는 중), 3 불안(선 가까이) */
+ const face=(c,l,m)=>{const y=l===9?.16:l===8?.14:l===1?.14:.1,ex=l<3?.29:.3,s=.125,ink='#3a2228';
+  const round=x=>{E(c,x,y,s*.8,s,ink);E(c,x-s*.24,y-s*.36,s*.3,s*.34,'#ffffff');E(c,x+s*.26,y+s*.4,s*.14,s*.14,'#ffffffc0')},arc=(x,up)=>{c.beginPath();c.arc(x,y+(up?s*.5:-s*.3),s*.9,up?Math.PI*1.15:Math.PI*.15,up?Math.PI*1.85:Math.PI*.85);c.strokeStyle=ink;c.lineWidth=.055;c.lineCap='round';c.stroke()},
+   wide=x=>{E(c,x,y,s*.95,s*1.08,'#ffffff',ink,.04);E(c,x,y+s*.08,s*.42,s*.5,ink)};
+  /* 볼 */if(l===7)for(const x of[-.52,.52])P(c,`M${x} ${y+.32} C${x-.16} ${y+.16} ${x-.2} ${y+.02} ${x} ${y+.14} C${x+.2} ${y+.02} ${x+.16} ${y+.16} ${x} ${y+.32}Z`,'#ff6f8c');else for(const x of[-.54,.54])E(c,x,y+.22,.12,.075,l===2?'#ff8fd0b0':l>7?'#ffa2b6':'#ff8fa0b8');
+  if(m===2){wide(-ex);wide(ex);E(c,0,y+.3,.07,.09,'#a02a44',ink,.035)}
+  else if(m===3){round(-ex);round(ex);P(c,`M${-ex-.16} ${y-.26} L${-ex+.1} ${y-.19} M${ex+.16} ${y-.26} L${ex-.1} ${y-.19}`,0,ink,.05);P(c,`M-.13 ${y+.3} Q-.065 ${y+.23} 0 ${y+.3} Q.065 ${y+.37} .13 ${y+.3}`,0,ink,.05);P(c,`M.62 ${y-.34} Q.7 ${y-.2} .62 ${y-.14} Q.54 ${y-.2} .62 ${y-.34}Z`,'#8fd8ff','#4a9ad8',.025)}
+  else{const bl=m===1;
+   if(l===2){arc(-ex,0);arc(ex,0)}else if(l===6){arc(-ex,0);arc(ex,0)}
+   else if(l===3){bl?arc(-ex,1):round(-ex);P(c,`M${ex-.1} ${y-.1} L${ex+.1} ${y} L${ex-.1} ${y+.1}`,0,ink,.055)}
+   else{if(bl){arc(-ex,1);arc(ex,1)}else{round(-ex);round(ex)}if(l===5)for(const q of[-1,1])P(c,`M${q*(ex+.1)} ${y-.07} L${q*(ex+.2)} ${y-.11} M${q*(ex+.11)} ${y+.02} L${q*(ex+.22)} ${y+.02}`,0,ink,.038)}
+   /* 입 */if(l===1||l===7)P(c,`M-.12 ${y+.2} Q-.06 ${y+.29} 0 ${y+.21} Q.06 ${y+.29} .12 ${y+.2}`,0,ink,.05);
+   else if(l===2)E(c,0,y+.27,.06,.08,'#6a3a9a',ink,.035);
+   else if(l===3)P(c,`M-.13 ${y+.25} Q-.065 ${y+.18} 0 ${y+.25} Q.065 ${y+.32} .13 ${y+.25}`,0,ink,.05);
+   else if(l===4||l===9){P(c,`M-.14 ${y+.18} L.14 ${y+.18} Q.12 ${y+.36} 0 ${y+.36} Q-.12 ${y+.36} -.14 ${y+.18}Z`,'#e8384e',ink,.04)}
+   else P(c,`M-.1 ${y+.2} Q0 ${y+.3} .1 ${y+.2}`,0,ink,.05)}
+  if(l===8){for(const x of[-ex,ex])E(c,x,y,.2,.2,'#ffffff30',MOL,.05);P(c,`M${-ex+.2} ${y} L${ex-.2} ${y}`,0,MOL,.05)}};
+ /* 몸통 그림은 크기별로 한 번만 그려 두고 쓴다. 화면 픽셀에 맞춰 만들어서 크게 나와도 흐려지지 않는다 */
+ const SPR={},spr=(l,px)=>{px=Math.max(24,Math.ceil(px/4)*4);const k=l+'_'+px;let s=SPR[k];if(!s){s=SPR[k]=document.createElement('canvas');s.width=s.height=px;const c=s.getContext('2d');c.translate(px/2,px/2);c.scale(px/2,px/2);body(c,l)}return s};
+ const fruit=(c,x,y,r,l,va=0,m=0,sq=0,al=1)=>{if(r<.5)return;const k=c.getTransform().a;c.save();c.translate(x,y);if(va)c.rotate(va);if(sq)c.scale(1+sq,1-sq);if(al<1)c.globalAlpha=al;c.drawImage(spr(l,GRR[l]*2*k),-r,-r,r*2,r*2);c.scale(r,r);face(c,l,m);c.restore()};
+ self.MFRUIT=fruit;
+ const M=9,TOP=52,BOT=46,CW=GW+2*M,CHH=TOP+M+GH+M+BOT,OX=M,OY=TOP+M;
+ reg('mrg',{n:'수박 만들기',how:['좌우로 움직이다 손을 떼면 과일이 떨어집니다.','같은 과일끼리 닿으면 더 큰 과일이 됩니다. 수박까지 키워 보세요.','과일이 위쪽 선을 넘은 채로 멈추면 끝납니다.'],icon(c){rr(c,3,3,58,58,12,grad(c,3,61,'#c8eee0','#fff3dc'),INK,2.4);fruit(c,32,33,25,9)},
+ start(h){gNew();const g=GA,TZ=location.hostname==='localhost'&&self.TMRG||{};g.done=()=>h.score(g.s,()=>{h.clear();G.mrg.start(h)});h.el.innerHTML='<div class="fx" id="gf"></div>';const cv=h.cv(CW,CHH,$('gf'));if(TZ)TZ.g=g;
+  let dn=0,JP=[],CF=[],seen=0,mx=0,crown=0,bgN=0,ph=-1,pop=0,T=0;const mv=e=>{g.x=clamp(cv.pos(e)[0]-OX,0,GW)};
+  /* 배경과 글자색, 휴대폰 막대 색: 나갈 때 원래대로 */
+  const mt=document.querySelector('meta[name=theme-color]'),mt0=mt&&mt.content,B=document.body,off=()=>{B.classList.remove('fbd','fbn');B.style.background='';if(mt)mt.content=mt0;try{bgSet(B.dataset.z)}catch(e){}};h.stop=off;
+  const SKY=[['#c4ecdf','#fff3dc'],['#ffc6a6','#ffe8c2'],['#232a66','#5b4a8c']],sky=()=>{const t=clamp(g.s/6000,0,1),i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2,k=f*f*(3-2*f);return[mix(SKY[i][0],SKY[i+1][0],k),mix(SKY[i][1],SKY[i+1][1],k),t]};
+  const bgDraw=()=>{const v=$('bg');if(!v)return;try{cancelAnimationFrame(BG.raf)}catch(e){}const W=innerWidth,Hh=innerHeight,d=Math.min(2,devicePixelRatio||1);if(v.width!==Math.round(W*d)||v.height!==Math.round(Hh*d)){v.width=Math.round(W*d);v.height=Math.round(Hh*d)}const c=v.getContext('2d');c.setTransform(d,0,0,d,0,0);const[a,b,t]=sky();c.fillStyle=grad(c,0,Hh,a,b);c.fillRect(0,0,W,Hh);
+   if(t>.55){c.globalAlpha=(t-.55)/.45;for(let i=0;i<40;i++){const tw=.5+.5*Math.sin(T*1.6+i*1.7);star(c,(i*137.5)%W,60+(i*89.3)%(Hh*.8),1.2+i%3+tw,'#fff8d0')}c.globalAlpha=1}
+   c.globalAlpha=t>.55?.16:.55;for(let i=0;i<5;i++){const x=((i*W*.31+T*(5+i*2))%(W+220))-110,y=Hh*(.16+i*.17);for(const[dx,dy,r]of[[0,0,34],[38,8,26],[-36,10,24],[8,-16,26]])el(c,x+dx,y+dy,r*1.25,r,'#ffffff')}c.globalAlpha=1;
+   /* 분홍·흰 줄무늬 천막 */const n=Math.ceil(W/30),w=W/n;for(let i=0;i<n;i++){c.fillStyle=i%2?'#ffffff':'#ffa9bd';c.fillRect(i*w,0,w+.5,7);c.beginPath();c.arc(i*w+w/2,7,w/2,0,Math.PI);c.fill()}c.fillStyle='#00000010';c.fillRect(0,0,W,3);
+   const nt=t>.62;if(ph!==(nt?1:0)){ph=nt?1:0;B.classList.toggle('fbd',!nt);B.classList.toggle('fbn',nt);B.style.background=b;if(mt)mt.content='#ffa9bd'}};
+  bgDraw();
+  h.on(cv.v,'pointerdown',e=>{e.preventDefault();dn=1;try{cv.v.setPointerCapture(e.pointerId)}catch{}mv(e)});h.on(cv.v,'pointermove',e=>{if(dn||e.pointerType==='mouse')mv(e)});h.on(cv.v,'pointerup',()=>{if(dn)gDrop();dn=0});h.on(cv.v,'pointercancel',()=>{dn=0});
+  h.on(window,'keydown',e=>{if(e.code==='Space'){e.preventDefault();gDrop()}else if(e.code==='ArrowLeft')g.x=clamp(g.x-14,0,GW);else if(e.code==='ArrowRight')g.x=clamp(g.x+14,0,GW)});
+  const plank=(c,x,y,w,hh)=>{rr(c,x,y+3,w,hh,10,'#8a5630');rr(c,x,y,w,hh,10,grad(c,y,y+hh,'#e8b878','#cf9858'),'#6a3e22',2);c.save();c.beginPath();c.roundRect(x,y,w,hh,10);c.clip();for(let i=0;i<4;i++)line(c,x,y+6+i*10,x+w,y+4+i*10,'#b8824a50',1.2);c.restore();el(c,x+8,y+hh/2,2,2,'#6a3e22');el(c,x+w-8,y+hh/2,2,2,'#6a3e22')};
+  const land=(x,r)=>{let y=GH-r;for(const o of g.b){const R=gR(o)+r,dx=Math.abs(o.x-x);if(dx<R){const yy=o.y-Math.sqrt(R*R-dx*dx);if(yy<y)y=yy}}return y};
+  h.loop((dt,T1)=>{cv.fit();T=T1;if(!g.end&&dt&&!TZ.frz)gStep(dt);const c=cv.c;c.clearRect(0,0,CW,CHH);
+   if(dt){/* 보여 주는 각도(천천히 바로 섬), 눌림, 눈 깜빡임 */for(const o of g.b){const dr=o.rot-(o.pr??o.rot);o.pr=o.rot;o.va=((o.va||0)+dr)*Math.exp(-dt*2.4);if(o.pvy!==undefined&&o.pvy-o.vy>260)o.sv=Math.min(.045,(o.pvy-o.vy)/9000);o.pvy=o.vy;o.sv=(o.sv||0)*Math.exp(-dt*16);o.bt=(o.bt??rnd(1,5))-dt;if(o.bt<-.13)o.bt=rnd(2,6);if(o.l>mx)mx=o.l}
+    /* 새로 합쳐진 것: 과즙과 별, 연속이면 더 크게 */for(const f of g.fx)if(!f.sn){f.sn=1;const ch=Math.max(1,g.ch||1),l=GRR.indexOf(f.r),n=8+Math.min(5,ch)*4;for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(60,170+ch*26);JP.push({x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,t:0,k:JC[Math.max(0,l)],r:rnd(2,4.5+Math.min(4,ch)*.5),s:i%3===0})}if(ch>1)tone(520*Math.pow(2,Math.min(ch,9)/6),.12,'triangle',.05+Math.min(ch,6)*.012);pop=1;if(l===9){crown=2.6;sfx('win');for(let i=0;i<60;i++)CF.push({x:GW/2+rnd(-70,70),y:GH*.35,vx:rnd(-230,230),vy:rnd(-380,-60),t:rnd(-.4,0),k:['#ff6a9a','#ffd53e','#62cc68','#6ab8ff','#ffffff'][i%5]})}}
+    for(const p of JP){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=560*dt}JP=JP.filter(p=>p.t<.7);for(const f of CF){f.t+=dt;if(f.t>0){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=520*dt}}CF=CF.filter(f=>f.t<1.8);crown=Math.max(0,crown-dt);pop=Math.max(0,pop-dt*4);if(++bgN%8===0)bgDraw()}
+   const sk=g.sk>0?[rnd(-3,3)*g.sk*3,rnd(-3,3)*g.sk*3]:[0,0];
+   /* 팻말: 점수, 다음 과일 */plank(c,0,2,150,42);mtx(c,'점수',26,24,12,'#6a3e22');mtx(c,fmt(g.s),92,24.5,22*(1+pop*.14),'#ffffff','#6a3e22',5);plank(c,CW-134,2,134,42);mtx(c,'다음',CW-96,24,14,'#6a3e22');fruit(c,CW-44,23.5,15.5,g.q);
+   /* 나무 상자: 안쪽 크림색 부분이 과일이 움직이는 자리와 정확히 같다 */c.save();c.translate(sk[0],sk[1]);rr(c,0,TOP+3,CW,GH+2*M,17,'#8a5630');rr(c,0,TOP,CW,GH+2*M,17,grad(c,TOP,TOP+GH+2*M,'#e3b071','#cf9858'),'#6a3e22',2);rr(c,OX-1.5,OY-1.5,GW+3,GH+3,4,'#6a3e22');c.fillStyle='#fffaf0';c.fillRect(OX,OY,GW,GH);
+   c.save();c.beginPath();c.rect(OX,OY,GW,GH);c.clip();c.translate(OX,OY);c.fillStyle='#fff1e0';c.fillRect(0,0,GW,GL);c.setLineDash([9,7]);line(c,0,GL,GW,GL,g.ov>.2?'#ff3a5a':'#ff9ab0',2.4);c.setLineDash([]);
+   /* 떨어질 자리와 안내 점선 */let hold=null;if(!g.end){const z=g.cd>0?clamp(1-g.cd/.3,0,1):1,r=GRR[g.n],x=clamp(g.x,r+1,GW-r-1);if(z>0){const ly=land(x,r);c.setLineDash([4,7]);line(c,x,GL-3,x,ly-r,'#d8a07a',2);c.setLineDash([]);fruit(c,x,ly,r,g.n,0,0,0,.2*z);hold=[x,GL-r-3,r*z,r]}}
+   for(const o of g.b){const r=gR(o),air=o.a<1.3&&o.vy>200,hi=o.a>1&&o.y-r<GL+30,pp=o.g<1?1+Math.sin(o.g*Math.PI)*.07:1;fruit(c,o.x,o.y,r*pp,o.l,o.va,air?2:hi?3:o.bt<0?1:0,o.sv||0);if(o.l===9&&(crown>0||Math.sin(T*2+o.id)>.96)){for(let i=0;i<3;i++){const a=T*3+i*2.1;star(c,o.x+Math.cos(a)*r*.34,o.y-r*.6+Math.sin(a*1.3)*r*.12,r*.07*(1+Math.sin(T*9+i)),'#fffbe0')}}}
+   if(TZ.dbg){for(const o of g.b){c.beginPath();c.arc(o.x,o.y,gR(o),0,TAU);c.strokeStyle='#00e0ff';c.lineWidth=1;c.stroke()}}
+   for(const f of g.fx){const a=1-f.t/.6;c.globalAlpha=a;el(c,f.x,f.y,f.r*(1+f.t*1.4),f.r*(1+f.t*1.4),0,'#ffffff',4*a+1);c.globalAlpha=1}
+   for(const p of JP){c.globalAlpha=clamp(1-p.t/.7,0,1);p.s?star(c,p.x,p.y,p.r*1.5,'#ffd53e','#c8901a',1):el(c,p.x,p.y,p.r,p.r,p.k)}c.globalAlpha=1;
+   for(const f of g.fx){c.globalAlpha=clamp(1.4-f.t/.45,0,1);mtx(c,f.s,clamp(f.x,30,GW-30),f.y-f.t*44,18,'#ff5a7a','#ffffff',5)}c.globalAlpha=1;
+   if(g.cm){c.globalAlpha=clamp(g.cm.t*2.5,0,1);const n=parseInt(g.cm.s)||2;mtx(c,g.cm.s,clamp(g.cm.x,54,GW-54),g.cm.y-48-(1-g.cm.t)*24,Math.min(34,20+n*2.5),'#ff3a6a','#ffffff',6);c.globalAlpha=1}
+   if(g.ov>.2&&!g.end){c.globalAlpha=.6+.4*Math.sin(T*12);mtx(c,'넘치기 직전!',GW/2,GL+18,15,'#ff3a5a','#ffffff',4);c.globalAlpha=1}
+   for(const f of CF){if(f.t<0)continue;c.globalAlpha=clamp(1.8-f.t,0,1);c.save();c.translate(f.x,f.y);c.rotate(f.t*9+f.vx);rr(c,-3.5,-2,7,4,1,f.k);c.restore()}c.globalAlpha=1;
+   c.restore();
+   /* 구름이 들고 있는 과일 (상자 위쪽 테두리 위로 살짝 걸친다) */if(hold){const[x,y,r,r0]=hold,cy=Math.max(OY+y-r0-5,TOP-4),cx=OX+x;fruit(c,cx,OY+y,r,g.n,0,g.ov>.2?3:0);c.globalAlpha=.96;for(const[dx,dy,q]of[[0,0,11],[-12,3,8],[12,3,8],[-5,-5,8],[6,-4,7]])el(c,cx+dx,cy+dy,q*1.2,q,'#ffffff','#9ab8d0',1);for(const[dx,dy,q]of[[0,0,10],[-12,3,7],[12,3,7],[-5,-5,7],[6,-4,6]])el(c,cx+dx,cy+dy,q*1.2,q,'#ffffff');c.globalAlpha=1;el(c,cx-4,cy+1,1.2,1.6,'#5a6a8a');el(c,cx+4,cy+1,1.2,1.6,'#5a6a8a')}
+   if(g.bn){const a=clamp(g.bn.t*2.5,0,1),s=1+clamp(g.bn.t-1.4,0,.3)*1.6;c.globalAlpha=a;mtx(c,g.bn.s.replace('귤','오렌지'),CW/2,OY+GH*.36,30*s,'#ffd53e','#a8421a',8);c.globalAlpha=1}
+   c.restore();
+   /* 아래 순서표: 이번 판에서 만든 과일까지만 색이 켜진다 */{const y=OY+GH+M+BOT/2+3,w=CW/10;for(let l=0;l<10;l++){const x=w/2+l*w,on=l<=mx;if(on)fruit(c,x,y,12.5,l);else{el(c,x,y,12.5,12.5,'#ffffff70','#8a6a5a80',1.5);mtx(c,'?',x,y+.5,13,'#8a6a5aa0')}if(l<9)P(c,`M${x+w/2-2} ${y-3} l3 3 l-3 3`,0,'#8a6a5a',1.6)}}
+   h.bar(`<span>최고 <i>${fmt(Math.max(g.s,ST.best.mrg||0))}</i></span>`)})}});
+}
 
 /* ───────── 입체 그림 붙이기. 그림을 아직 못 받았으면 0을 돌려주고 손그림이 대신한다 ───────── */
 let IGEN=0,FXF=0;const tintC={},fit9=(c,k,x,y,w,h,r,sr)=>{if(!FXF&&/^tb_/.test(k)&&ST.eq&&ST.eq.fel)k='tb_'+ST.eq.fel;/* 모서리는 그대로, 가운데만 늘인다 */const i=im(k);if(!i)return 0;const W=i.naturalWidth,H2=i.naturalHeight,X=[0,sr,W-sr,W],Y=[0,sr,H2-sr,H2],U=[x,x+r,x+w-r,x+w],V=[y,y+r,y+h-r,y+h];for(let a=0;a<3;a++)for(let b=0;b<3;b++)c.drawImage(i,X[a],Y[b],X[a+1]-X[a],Y[b+1]-Y[b],U[a]-.3,V[b]-.3,U[a+1]-U[a]+.6,V[b+1]-V[b]+.6);return 1},
